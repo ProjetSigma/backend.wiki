@@ -6,5 +6,7 @@ Here are some insights about the global structure of the application.
 
 ## To-Do list (sorted by priority)
 
-- [ ] Route `/user/` should return all users you are allowed to see
+- [x] Route `/user/` should return all users you are allowed to see
 - [ ] Check fixtures (especially concerning cluster)
+- [ ] Precise the specifications about groups relations (`resp_group`? Type of a group written in a relation with a parent group?)
+- [ ] Improve tests concerning users
