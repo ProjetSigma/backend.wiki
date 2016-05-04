@@ -25,3 +25,13 @@ The users are related to other objects in the application:
 * `clusters` (M2M with `Cluster`, related name: `cluster_users`) : users should be members of at least one cluster
 * `invited_to_groups` (M2M with `Group `, related name: `invited_users`)
 * `groups` (M2M with `Group` through `GroupMember`, related name: `users`)
+
+## Permissions
+We describe here the permissions concerning the users instances (and not what users are allowed to do).
+
+We have implemented the permissions in order to respect the following rules:
+* one can see another user's information if one is in the same cluster or if one belongs to a common group;
+* one cannot modify a user, except oneself;
+* one cannot delete a user, except oneself or if we are a Sigma admin.
+
+All these rules should be implemented in the `UserViewSet`.
