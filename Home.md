@@ -4,6 +4,7 @@ Here are some insights about the global structure of the application.
 
 * [Users](https://github.com/ProjetSigma/backend/wiki/Users)
 * [Groups](https://github.com/ProjetSigma/backend/wiki/Groups)
+* [Memberships](https://github.com/ProjetSigma/backend/wiki/Memberships)
 
 ## To-Do list (sorted by priority)
 
