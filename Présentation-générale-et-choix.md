@@ -55,7 +55,8 @@ Un cluster est un groupe *public*. Par conséquent, dès que je peux voir un uti
 ### Relations entre groupes
 Un groupe peut être vu comme un sous-groupe d'un cluster. Cette relation doit être validée par les deux parties (sous-groupe et cluster), et porte le nom de `GroupAcknowledgement`. 
 C'est au travers de cette relation que l'on définit le type d'un groupe, par exemple "association" ou "cursus".  
-Cette relation permet également de définir les Règles Normales de Visibilité des Groupes (cf. *supra*).
+Cette relation permet également de définir les Règles Normales de Visibilité des Groupes (cf. *supra*).  
+D'autre part, quand on groupe est *acknowledged* par un cluster, les admins du cluster disposent également des droits d'administration sur le groupe (par exemple, pour nommer un nouvel admin plus "local").
 
 ### Publications
 Afin de favoriser la communication dans les écoles, Sigma fournit un système de *publications*. Une `Publication` est toujours postée dans un `Group` (destinataire), par un `User` (auteur). Celui-ci peut poster au nom d'un groupe. 
