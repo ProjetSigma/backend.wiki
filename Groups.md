@@ -9,12 +9,8 @@ A member needs to have a `perm_rank` greater or equal to a parameter to perform 
 For more information about memberships, see [the related page](https://github.com/ProjetSigma/backend/wiki/Memberships). 
 
 ## Relations between groups
-There are two kinds of relations between groups.
-
-On one hand, a group can "delegate powers" to a _responsible group_ (in case of litigation or if there is no admin anymore for example). 
-This `resp_group` is only a safety net. 
-
-On the other hand, a group can acknowledge another group as one of its subgroups. This is interesting when an association group wants to be recognised as an association in a school for instance. 
+A cluster can acknowledge another group as one of its subgroups. This is interesting when an association group wants to be recognised as an association in a school for instance. 
+When this is the case, cluster's admins have also admin priviledges on the subgroup.
 
 ## Proper fields
 * `name` (string)
