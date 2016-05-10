@@ -35,7 +35,7 @@ Un groupe peut être *public* ou *privé*, ce qui constitue le premier brancheme
 1. Si un groupe est *public*, tout le monde peut voir qu'il existe et a accès à son nom et au nombre de membres.
 2. Si un groupe est *privé*, je peux voir les informations de base (nom et nombre de membres) si je remplis l'une des conditions suivantes :
   1. je suis *membre* du groupe ;
-  2. le groupe a été *reconnu* (*acknowledged*) par un cluster dont je suis membre ;
+  2. le groupe a été *reconnu* (*acknowledged*) par un groupe dont je suis membre ;
   3. j'ai été *invité* dans le groupe.
 
 ### *Membership*
@@ -53,10 +53,10 @@ Un `Cluster` est un `Group` particulier qui modélise un réseau de personnes as
 Un cluster est un groupe *public*. Par conséquent, dès que je peux voir un utilisateur, je peux voir toutes les *memberships* le liant à un cluster.
 
 ### Relations entre groupes
-Un groupe peut être vu comme un sous-groupe d'un cluster. Cette relation doit être validée par les deux parties (sous-groupe et cluster), et porte le nom de `GroupAcknowledgement`. 
+Un groupe peut être vu comme un sous-groupe d'un autre groupe (dit "parent"). Cette relation doit être validée par les deux parties (sous-groupe et parent), et porte le nom de `GroupAcknowledgement`. 
 C'est au travers de cette relation que l'on définit le type d'un groupe, par exemple "association" ou "cursus".  
 Cette relation permet également de définir les Règles Normales de Visibilité des Groupes (cf. *supra*).  
-D'autre part, quand on groupe est *acknowledged* par un cluster, les admins du cluster disposent également des droits d'administration sur le groupe (par exemple, pour nommer un nouvel admin plus "local").
+D'autre part, quand on groupe est *acknowledged* par un autre, les admins du parent peuvent disposer également des droits d'administration sur le sous-groupe si le champ `GroupAcknowledgement.delegate_admin` est défini à `True`.
 
 ### Publications
 Afin de favoriser la communication dans les écoles, Sigma fournit un système de *publications*. Une `Publication` est toujours postée dans un `Group` (destinataire), par un `User` (auteur). Celui-ci peut poster au nom d'un groupe. 
