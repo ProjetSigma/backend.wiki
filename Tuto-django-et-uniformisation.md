@@ -1,7 +1,11 @@
 # Processus de mise en place d'un composant sur Django, et uniformisation des pratiques
 Il y a trois éléments à distinguer quand on manipule Django avec REST, le modèle, le serializer, et la vue.
 Voici un guide qui permet de définir une utilisation basique mais souvent très très souvent largement suffisante pour notre utilisation.
+
 Ce guide sert aussi d'harmonisation des pratiques, de sorte à ne pas créer plus de classe qu'il n'en faut, ou placer certaines fonctions inutiles, ou au mauvais endroit.
+A retenir de manière générale : 
+* Les **droits** sont à placer côté **modèle**
+* La **validation** des données est à placer côté **serializer**
 
 ## Le Modèle ([Doc](https://docs.djangoproject.com/fr/1.10/topics/db/models/))
 [Doc : type de champs](https://docs.djangoproject.com/fr/1.10/ref/models/fields/)
