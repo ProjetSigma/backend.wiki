@@ -1,5 +1,6 @@
-# Tuto django et uniformisation des pratiques
+# Processus de mise en place d'un composant sur Django, et uniformisation des pratiques
 Il y a trois éléments à distinguer quand on manipule Django avec REST, le modèle, le serializer, et la vue.
+Il faut ensuite penser à modifier les urls.
 
 ## Le Modèle
 Le modèle sert à donner a Django la structure de nos ressources. Il se charge tout seul de manipuler la base de donnée.
@@ -49,7 +50,7 @@ class MonModel(models.Model):
     @staticmethod
     def has_write_permission(request):
         return True
-
+```
 
 ## Le serializer
 Il se charge d'effectuer la transformation : représentation <=> modèle django
@@ -72,4 +73,52 @@ class MonSerializer(serializers.ModelSerializer):
     group = serializers.PrimaryKeyRelatedField(queryset=MonAutreModel.objects.all())
 ```
 
+## La vue
+Une vue est une fonction qui gère une requête, et renvoie la réponse appropriée.
+De manière générale, le protocole de communication étant standardisé (REST), on peut laisser le REST-framework faire les choses pour nous à l'aide du ModelViewset. A partir d'un modèle, et d'un serializer, il crée automatiquement les vues correspondantes au diverses actions.
+ 
+Les diverses actions sont : 
+* Actions de lecture (read)
+* * La récupération d'une liste d'élement (list)
+* * La récupération d'un élément en particulier (retreive)
+* Actions d'écriture (write)
+* * La création (create)
+* * L'édition d'un élément en particulier (update)
+* * La suppression d'un élement particulier (destroy)
+On distingue aussi les actions globales (list, create) qui ne prennent pas de paramètre, et les actions objects (retreive, update, destroy) qui prennent un identifieur (appelé `pk`) de ressource.
 
+Il est possible de créer une route supplémentaire en utilisant un décorateur.
+On en utilisant @detail_route on créer une route qui prend un paramètre, et en utilisant @list_route, une route qui ne prend aucun paramètre. Ces deux décorateurs prennent entre autre un argument, la méthode HTTP correspondant à la route, soit get, soit post. (ne pas confondre la méthode HTTP qui définie comment passer les données, et l'action qui définie qu'en faire)
+Le nom de la vue est alors le nom de la fonction.
+En pratique, dans une telle fonction, on récupère un ou des objets selon un critère, on sérialise le/les objets, puis on les retourne dans une Reponse.
+
+**Important**, la gestion des droits se fait de manière automatisée en utilisant DRYPermission. Il faut pour cela préciser à la vue d'utiliser DRYPermission. Je parlerais de la gestion des droits dans une autre partie.
+
+Exemple type d'une vue : 
+```python
+from rest_framework import viewsets
+from rest_framework.permissions import IsAuthenticated
+from dry_rest_permissions.generics import DRYPermissions
+
+from sigma_core.models.monmodel import MonModel
+from sigma_core.serializers.monserializer import MonSerializer
+
+class MaViewset(viewsets.ModelViewSet):
+    queryset = MonModel.objects.all()
+    serializer_class = MonSerializer
+    permission_classes = [IsAuthenticated, DRYPermissions]
+
+    @detail_route(methods=['get'])
+    def objet_special(self, request, pk=None):
+        # [...]
+        # truc type :
+            data = [...]
+            serializer = UnSerializer(data)
+            return Response(serializer.data)
+        # s'il manque des droits
+            return Response("Pas possible", status=status.HTTP_403_FORBIDDEN)
+
+
+## Les URLs
+Une fois la vue créée, il faut dire a Django de faire correspondre une url avec une vue. Encore une fois, grace à REST qui standardise le tout, le processus est simplifié. Il suffit de lui donner une Viewset et il va générer automatiquement les url correspondantes.
+Dans le cas d'une action particulière créée avec @detail_route ou @list_route dans un viewset mavue, l'url correspondant est alors `mavue/monaction` ou `/?pk/mavue`
