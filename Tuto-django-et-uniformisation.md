@@ -10,44 +10,45 @@ Sur le modèle on placera :
 * Les droits de la ressource (voir le paragraphe DRYPermission)
 
 Le schéma de base d'une ressource est :
-    from django.db import models
+```python
+from django.db import models
 
-    class MonModel(models.Model):
+class MonModel(models.Model):
 
-        ################################################################
-        # CONSTANTS                                                    #
-        ################################################################
+    ################################################################
+    # CONSTANTS                                                    #
+    ################################################################
     
-        # Liste de constantes à utiliser en cas de choix, par exemple ici, le champ type
-        TYPE_1 = 0
-        TYPE_2 = 2
+    # Liste de constantes à utiliser en cas de choix, par exemple ici, le champ type
+    TYPE_1 = 0
+    TYPE_2 = 2
 
-        ################################################################
-        # FIELDS                                                       #
-        ################################################################
+    ################################################################
+    # FIELDS                                                       #
+    ################################################################
     
-        # Liste des champs de l'objet
-        name = models.CharField(max_length=254)
-        group = models.ForeignKey('MonAutreModele')
-        type = models.PositiveSmallIntegerField(default=TYPE_0)
+    # Liste des champs de l'objet
+    name = models.CharField(max_length=254)
+    group = models.ForeignKey('MonAutreModele')
+    type = models.PositiveSmallIntegerField(default=TYPE_0)
 
-        ################################################################
-        # PERMISSIONS                                                  #
-        ################################################################
+    ################################################################
+    # PERMISSIONS                                                  #
+    ################################################################
     
-        def has_object_read_permission(self, request):
-            return True
+    def has_object_read_permission(self, request):
+        return True
     
-        @staticmethod
-        def has_read_permission(request):
-            return True
+    @staticmethod
+    def has_read_permission(request):
+        return True
     
-        def has_object_write_permission(self, request):
-            return True
+    def has_object_write_permission(self, request):
+        return True
 
-        @staticmethod
-        def has_write_permission(request):
-            return True
+    @staticmethod
+    def has_write_permission(request):
+        return True
 
 
 ## Le serializer
@@ -57,16 +58,18 @@ Cette classe est souvent très vide puisqu'il existe une base RESTFramework qui 
 **Important**, il ne peut pas automatiquement décrire une relation ! Il faut alors lui expliquer comment il est censé traduire une relation, en code JSON. Le plus souvent, il s'agit du cas OneToMany, où il suffit de lui dire de donner la clé primaire de l'objet pointé.
 
 Exemple type d'un sérializer :
-    from rest_framework import serializers
+```python
+from rest_framework import serializers
 
-    from sigma_core.models.monmodel import MonModel
-    from sigma_core.models.monmodel import MonAutreModel
+from sigma_core.models.monmodel import MonModel
+from sigma_core.models.monmodel import MonAutreModel
 
-    class MonSerializer(serializers.ModelSerializer):
-        class Meta:
-            model = MonModel
-
-        # On precise que la relation MonModel.group doit se traduire par la clef primaire de l'objet pointe
-        group = serializers.PrimaryKeyRelatedField(queryset=MonAutreModel.objects.all())
+class MonSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = MonModel
+    
+    # On precise que la relation MonModel.group doit se traduire par la clef primaire de l'objet pointe
+    group = serializers.PrimaryKeyRelatedField(queryset=MonAutreModel.objects.all())
+```
 
 
