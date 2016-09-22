@@ -63,6 +63,8 @@ class MonModel(models.Model):
 
 Il se charge d'effectuer la transformation : représentation <=> modèle django
 Ici, il se chargera de transformer une ressource django en json pour l'envoi, et convertir du json en ressource django pour modifier la base de donnée.
+
+### Définition du serializer
 Cette classe est souvent très vide puisqu'il existe une base RESTFramework qui permet de créer automatiquement le serializer à partir du modèle Django.
 **Important**, il ne peut pas automatiquement décrire une relation ! Il faut alors lui expliquer comment il est censé traduire une relation, en code JSON. Le plus souvent, il s'agit du cas OneToMany, où il suffit de lui dire de donner la clé primaire de l'objet pointé.
 
@@ -80,6 +82,26 @@ class MonSerializer(serializers.ModelSerializer):
     # On precise que la relation MonModel.group doit se traduire par la clef primaire de l'objet pointe
     group = serializers.PrimaryKeyRelatedField(queryset=MonAutreModel.objects.all())
 ```
+
+C'est aussi dans le serializer qu'on effectue la validation des données. Cela passe tout d'abord par la validation de la représentation des données (est-ce que le JSON est bien valide et lisible ?), qui est effectuée naturellement par le serializer. Il y a aussi la vérification des contraintes relationnelles, qui encore une fois, se fait naturellement. Mais on peut aussi rajouter une sur-couche de contrainte, comme par exemple vérifier qu'une date de naissance est entre 1980 et 2000, ou qu'une adresse email est bien formée. Pour cela, il existe deux type de validation : 
+* La validation par champ, via la définition d'une fonction `def validate_nomduchamp(self, value)` qui doit retourner value si le champ est correct, ou lancer une ValidationError : `raise serializer.ValidationError("Definir l'erreur")`
+* La validation globale, dans certain cas, il semble plus correct de vérifier la validité d'un objet dans son ensemble. Pour cela, il faut définir la fonction `def validate(self, data)` qui fonctionne de la même manière.
+
+### Utilisation du serializer
+Dans vos vues, vous pouvez, dans certains cas, être amenés à utiliser le serializer.
+Voici les grandes étapes à effectuer dans le cas où l'on reçoit des données JSON : 
+* Premièrement, la création du serializer avec les données `serializer = MonSerializer(data=mesdonnees)`
+* Ensuite, effectuer une validation des données en utilisant : 
+  * `serializer.is_valid()` qui retourne True ou False selon la validité des données. Dans le cas où elle retourne False, on peut accéder aux erreurs à l'aide de `serializer.errors`. Si la validation est gérée par champ, l'avantage est que l'on récupère alors une liste de paire (champ, erreur concernant le champ)
+  * `serializer.is_valid(raise_exception=True)` qui va alors, au lieu de retourner False en cas d'erreur, lancer une exception HTTP qui remontera jusqu'à Django pour retourner une erreur 400 Bad Request avec le contenu de l'erreur.
+* Traiter la requête
+  * Soit en faisant un `serializer.save()` qui enregistre alors les changement dans la BDD django
+  * Soit en traitant `serlializer.validated_data`
+
+Dans le cas où l'on veut envoyer des données depuis Django, la démarche est plus simple : 
+* La création `serializer = MonSerializer(mesdonnes)`
+* L'utilisation des données sérializées via `serializer.data`
+On remarque que dans ce cas, comme les données proviennent de Django, il n'y pas besoin de les valider, et on utilise alors data et non validated_data
 
 ## La vue ([Doc](http://www.django-rest-framework.org/api-guide/viewsets/))
 
