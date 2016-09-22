@@ -152,7 +152,7 @@ class MaViewset(viewsets.ModelViewSet):
 
 ## Les URLs
 Une fois la vue créée, il faut dire a Django de faire correspondre une url avec une vue. Encore une fois, grace à REST qui standardise le tout, le processus est simplifié. Il suffit de lui donner une Viewset et il va générer automatiquement les url correspondantes.
-Dans le cas d'une action `monaction()` particulière créée avec `@detail_route` ou `@list_route` dans un viewset "mavue", l'url correspondant est alors `mavue/monaction` ou `/?pk/mavue`
+Dans le cas d'une action `monaction()` particulière créée avec `@detail_route` ou `@list_route` dans un viewset "mavue", l'url correspondant est alors `mavue/monaction` ou `mavue/?pk/monaction`
 
 Ligne à insérer dans le fichier `sigma/url.py` : 
 ```python
