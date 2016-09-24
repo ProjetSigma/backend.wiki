@@ -171,8 +171,30 @@ Ce framework permet de définir très facilement les permissions.
 Mode d'emploi : on dit à la vue d'utiliser le système de droit de DRYPermission (comme fait dans la partie vue)
 Puis on définit dans le modèle, un certain nombre de fonctions de permissions.
 
-On distingue deux type de fonction de permission : 
-* La permission globale, qui correspond à une action globale (type create, list, mais aussi toute `@list_route`). On définit alors une fonction statique `@staticmethod def has_XXX_permission(request)` dans le modèle. XXX est le nom de l'action pour laquelle on veut définir la permission. Cette méthode sera automatiquement appelée par la vue lorsque la route demande l'action XXX, et la fonction d'action de la Viewset ne sera exécutée que si `has_XXX_permission` retourne `True`. La fonction est statique, puis que l'action est globale, elle ne dépend d'aucun object en particulier. On a bien sur accès à l'utilisateur via `request.user` mais aussi aux données de requêtes via `request.data`
-* La permission objet, qui correspond à une action objet (type retreive, update, destroy, mais aussi toute `@detail_route`). On définit alors une méthode `def has_object_XXX_permission(self, request)` dans le modèle, où XXX est le nom de l'action pour laquelle on veut définir la permission. Même fonctionnement que pour la permission globale, la différence est que la fonction est cette fois ci une méthode. On a donc accès à l'objet concerné par la requête, via `self`.
+On distingue deux type de fonction de permission :
+* La permission globale, elle est systématiquement appelée avant même la création de l'objet. Elle sert simplement à dire si l'utilisateur en question a accès, de manière générale, à un type de droit, sur un modèle donné. On définit alors une fonction statique `@staticmethod def has_XXX_permission(request)` dans le modèle. XXX est le nom de l'action pour laquelle on veut définir la permission. Cette méthode sera automatiquement appelée par la vue lorsque la route demande l'action XXX, et la fonction d'action de la Viewset ne sera exécutée que si `has_XXX_permission` retourne `True`. La fonction est statique, puis que l'action est globale, elle ne dépend d'aucun object en particulier. On a bien sur accès à l'utilisateur via `request.user` mais aussi aux données de requêtes via `request.data`
+* La permission objet, elle, fonctionne de la même façon, mais elle est appelée lorsque l'on manipule un objet en particulier. On définit alors une méthode `def has_object_XXX_permission(self, request)` dans le modèle, où XXX est le nom de l'action pour laquelle on veut définir la permission. Même fonctionnement que pour la permission globale, la différence est que la fonction est cette fois ci une méthode. On a donc accès à l'objet concerné par la requête, via `self`.
+
+Pour les actions globales (`list`, `create`, ou définies par `@list_route`), seule la permission globale correspondante sera appelée.
+Pour les actions objets (`retrieve`, `destroy`, `update`, ou définies par `@detail_route`), la permission globale correspondante sera appelée, et si elle est validée, alors l'objet sera crée, puis la fonction de permission objet sera appelée, et une fois que celle ci valide, la requête sera traitée.
+
+**Important**, il ne peut y avoir de fonction de permission objet sans la fonction de permission globale correspondante. Autrement, DRYPermission générera une erreur.
+Pour éviter de devoir définir une quantité énorme de méthodes de droits pouvant potentiellement avoir la même forme, il faut savoir que DRYPermission ajoute deux types d'actions : 
+* Les actions `read` (avec donc `has_read_permission` et `has_object_read_permission`) qui peuvent remplacer les permission globales et objets des actions `list`, `retrieve`, et toute route définie en méthode GET
+* Les actions `write` (avec donc `has_write_permission` et `has_object_write_permission`) qui peuvent remplacer les permission globales et objets des actions `update`, `create`, `destroy` et toute route définie en méthode POST.
+
+Exemple, pour définir le droit de détruire mais pas d'update, on pourrait faire : 
+```python
+@statimethod
+def has_write_permission(request):
+    return True
+
+def has_object_destroy_permission(self, request):
+    return True
+
+def has_object_update_permission(self, request):
+    return False
+```
+
 
 En plus des actions de base, DRY définit deux types de permission qui permette d'englober les autres pour réduire la quantité de code. Il y a les actions de type `read` : list, retreive, et toute route définie comme utilisant la méthode GET ; et les actions de type `write` : create, update, destroy et toute route définie comme utilisant la méthode POST.
