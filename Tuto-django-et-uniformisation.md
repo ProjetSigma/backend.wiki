@@ -36,7 +36,7 @@ class MonModel(models.Model):
     ################################################################
     
     # Liste des champs de l'objet
-    name = models.CharField(max_length=254)
+    name = models.CharField(max_length=255)
     group = models.ForeignKey('MonAutreModele')
     type = models.PositiveSmallIntegerField(default=TYPE_0)
 
