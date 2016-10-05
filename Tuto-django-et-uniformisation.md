@@ -185,7 +185,7 @@ Pour éviter de devoir définir une quantité énorme de méthodes de droits pou
 
 Exemple, pour définir le droit de détruire mais pas d'update, on pourrait faire : 
 ```python
-@statimethod
+@staticmethod
 def has_write_permission(request):
     return True
 
