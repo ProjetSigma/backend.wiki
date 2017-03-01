@@ -11,46 +11,49 @@ Sigma est une plateforme communautaire à destination des écoles d'ingénieur f
 Sigma utilise un certain nombre de modèles pour représenter les objets en jeu dans une telle plateforme.
 Voici la liste des principales entités utilisées :
 
-### Utilisateur
+### Utilisateur (Version de mars 2017)
 Un utilisateur, ou `User`, représente une personne physique qui utilise le service.  
 Il est identifié par une adresse email avec laquelle il peut se connecter.  
 Un utilisateur possède également un nom, un prénom, un mot de passe et un *username*.
 
-#### Visibilité
+#### Visibilité (Version de mars 2017)
 Tout utilisateur authentifié sur Sigma peut voir les noms et prénoms de tous les autres utilisateurs (au moyen d'une recherche par exemple).
 Ceci est nécessaire pour retrouver quelqu'un d'une autre école par exemple. On appellera *informations minimales* d'un utilisateur, ses nom, prénom et *username*.
 
-Pour voir plus d'informations sur un utilisateur (email, photo, groupes, etc.), je dois remplir l'une des conditions suivantes, vérifiées dans cet ordre (Règles Normales de Visibilité des Utilisateurs) :  
+Pour voir plus d'informations sur un utilisateur (email, photo, groupes, etc.), je dois être connecté à cet utilisateur. 
+Pour cela, deux possibilités : 
+-> je partage un groupe ou un chat avec lui
+-> je l'ai ajouté en tant que "connaissance" : dans ce cas, on a créé un objet UserConnection.
+Les "connaissances" peuvent être considérées comme les amitiés fb dans leur fonctionnement, mais pas dans leur usage : il n'est par exemple pas possible de rajouter quelqu'un dans ses connaissances si je partage un groupe avec lui puisque je peux déjà voir son profil.  
 
-1. Je partage un cluster avec cet utilisateur.
-2. Je partage un groupe avec cet utilisateur.
 
-### Groupe
+### Groupe (Version de mars 2017)
 Comme tout réseau social, Sigma permet aux utilisateurs de se rassembler par *groupe*. 
 Un groupe (`Group`) est une notion très générique dans Sigma, et peut représenter aussi bien une école qu'un groupe de discussion entre utilisateurs.  
 
-#### Visibilité
-Un groupe peut être *public* ou *privé*, ce qui constitue le premier branchement dans les Règles Normales de Visibilité des Groupes :
+#### Visibilité (Version de mars 2017)
 
-1. Si un groupe est *public*, tout le monde peut voir qu'il existe et a accès à son nom et au nombre de membres.
-2. Si un groupe est *privé*, je peux voir les informations de base (nom et nombre de membres) si je remplis l'une des conditions suivantes :
-  1. je suis *membre* du groupe ;
-  2. le groupe a été *reconnu* (*acknowledged*) par un groupe dont je suis membre ;
-  3. j'ai été *invité* dans le groupe.
+Concernant la visibilité des groupes, il y a deux notions à séparer : la visibilité du groupe, et la visibilité de ses membres.
 
-### *Membership*
+Un groupe peut être considéré comme : 
+-> visible uniquement par ses membres
+-> visible par les membres de groupes qui ont été acknowledged
+-> visible par tous
+
+Ses membres quant à eux peuvent être : 
+-> visibles que par eux-mêmes (obligatoire dans le cas où le groupe n'est visible que par ses membres)
+-> visibles si je suis connecté à eux (cf ci-dessus pour la définition de la connexion entre 2 users)
+-> visibles par tous 
+
+
+
+### *Membership* 
 L'appartenance à un groupe, ou *membership* en anglais, est modélisée dans Sigma par un objet (`GroupMember` dans le backend Django, `Membership` dans le frontend Angular). Un `GroupMember` pointe donc vers un `User` et un `Group.
 Des détails tels que le niveau de permission de l'utilisateur dans le groupe sont stockés dans cet objet. 
 Une *membership* peut posséder une date de fin de validité : passé cette date, l'appartenance au groupe est "désactivée" et l'utilisateur ne peut plus voir les nouvelles activités du groupe. Si cette date est modifiée, l'utilisateur peut voir ce qu'il s'est passé entre temps. En cas de *suppression* complète de la *membership*, toutes les informations sont perdues. 
 
 #### Visibilité
 Je peux voir un `GroupMember` si je peux voir l'`User` **et** le `Group` associés, suivant les Règles Normales de Visibilité présentées précédemment. 
-
-### *Cluster*
-Un `Cluster` est un `Group` particulier qui modélise un réseau de personnes assez large, en général une école. 
-
-#### Visibilité 
-Un cluster est un groupe *public*. Par conséquent, dès que je peux voir un utilisateur, je peux voir toutes les *memberships* le liant à un cluster.
 
 ### Relations entre groupes
 Un groupe peut être vu comme un sous-groupe d'un autre groupe (dit "parent"). Cette relation doit être validée par les deux parties (sous-groupe et parent), et porte le nom de `GroupAcknowledgment`. 
